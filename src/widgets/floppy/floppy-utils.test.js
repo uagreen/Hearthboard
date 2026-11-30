@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { summarizeStatistics } from "./floppy-utils";
+import { summarizeStatistics, summarizeStatisticsResponse } from "./floppy-utils";
 
 describe("widgets/floppy/floppy-utils", () => {
   it("reduces the statistics payload to counts and hours", () => {
@@ -36,5 +36,20 @@ describe("widgets/floppy/floppy-utils", () => {
 
   it("returns only the building flag when the payload is empty", () => {
     expect(summarizeStatistics(undefined)).toEqual({ building: false });
+  });
+
+  it("reads the raw response body (a Buffer) as well as a parsed object", () => {
+    const payload = { building: false, statistics: { media_count: { total: 2, tv: 2 } } };
+
+    const fromBuffer = summarizeStatisticsResponse(Buffer.from(JSON.stringify(payload)));
+    const fromObject = summarizeStatisticsResponse(payload);
+
+    expect(fromBuffer.total).toBe(2);
+    expect(fromBuffer.tv).toBe(2);
+    expect(fromObject).toEqual(fromBuffer);
+  });
+
+  it("does not throw on a body that is not JSON", () => {
+    expect(summarizeStatisticsResponse(Buffer.from("<html>"))).toEqual({ building: false });
   });
 });

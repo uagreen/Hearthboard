@@ -1,3 +1,5 @@
+import { asJson } from "utils/proxy/api-helpers";
+
 export const MEDIA_FIELDS = ["movie", "tv", "anime", "game", "book"];
 
 const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
@@ -23,6 +25,17 @@ export function summarizeStatistics(data) {
   }
 
   return result;
+}
+
+// The proxy hands over the raw response body, which is a Buffer rather than an object.
+export function summarizeStatisticsResponse(body) {
+  let data = body;
+  try {
+    data = asJson(body);
+  } catch {
+    data = undefined;
+  }
+  return summarizeStatistics(data);
 }
 
 export function isNumeric(value) {

@@ -8,7 +8,7 @@ vi.mock("widgets/widgets", () => ({
   default: { floppy: { mappings: { statistics: { endpoint: "statistics/overview/?x=1" } } } },
 }));
 
-import { summarizeStatistics } from "./floppy-utils";
+import { summarizeStatisticsResponse } from "./floppy-utils";
 import floppyProxyHandler from "./proxy";
 
 describe("widgets/floppy/proxy", () => {
@@ -22,7 +22,7 @@ describe("widgets/floppy/proxy", () => {
 
     await floppyProxyHandler(req, res);
 
-    expect(credentialedProxyHandler).toHaveBeenCalledWith(req, res, summarizeStatistics);
+    expect(credentialedProxyHandler).toHaveBeenCalledWith(req, res, summarizeStatisticsResponse);
   });
 
   it("passes other endpoints through untouched", async () => {
