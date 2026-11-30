@@ -175,4 +175,16 @@ describe("widgets/kavita/proxy", () => {
     expect(res.body.error.message).toContain("HTTP 403");
     expect(res.body.error.message).toContain("admin role");
   });
+
+  it("shows the reason when Kavita cannot be reached at all", async () => {
+    getServiceWidget.mockResolvedValue({ type: "kavita", url: "http://kv", username: "u", password: "p" });
+    const unreachable = [500, "application/json", { error: { message: "connect ECONNREFUSED 10.0.0.5:5000" } }, null];
+    httpProxy.mockResolvedValue(unreachable);
+
+    const res = createMockRes();
+    await kavitaProxyHandler({ query: { group: "g", service: "svc", index: "0" } }, res);
+
+    expect(res.statusCode).toBe(500);
+    expect(res.body.error.message).toContain("ECONNREFUSED");
+  });
 });

@@ -44,6 +44,16 @@ async function login(widget, service) {
   return { accessToken: undefined };
 }
 
+// httpProxy answers a network failure (refused connection, DNS, TLS, timeout) with status 500
+// and an object holding the reason; a response from Kavita itself is a Buffer.
+function errorDetail(data) {
+  if (data && !Buffer.isBuffer(data) && typeof data === "object") {
+    const message = data.error?.message;
+    if (typeof message === "string" && message) return message;
+  }
+  return undefined;
+}
+
 async function apiCall(widget, endpoint, service) {
   const key = `${sessionTokenCacheKey}.${service}`;
   const headers = {
@@ -76,7 +86,7 @@ async function apiCall(widget, endpoint, service) {
 
   if (status !== 200 && status !== 204) {
     logger.error("Error getting data from Kavita: %s status %d. Data: %s", url, status, data);
-    return { status, contentType, data: null, responseHeaders };
+    return { status, contentType, data: null, responseHeaders, detail: errorDetail(data) };
   }
 
   // some endpoints (e.g. Server/check-update) answer with an empty body
@@ -105,17 +115,17 @@ const STATS_FIELDS = [
   "totalReadingTime",
 ];
 
-function failureMessage(status) {
+function failureMessage(status, detail) {
   const base = status ? `Error getting data from Kavita (HTTP ${status})` : "Error getting data from Kavita";
   if (status === 401 || status === 403) {
     return `${base}: check the login or API key, and that the account has the admin role`;
   }
-  return base;
+  return detail ? `${base}: ${detail}` : base;
 }
 
-function failure(res, status) {
+function failure(res, status, detail) {
   return res.status(status && status !== 200 ? status : 500).json({
-    error: { message: failureMessage(status), status },
+    error: { message: failureMessage(status, detail), status },
   });
 }
 
@@ -138,22 +148,22 @@ export default async function KavitaProxyHandler(req, res) {
   }
 
   if (endpoint === "version") {
-    const { status, data } = await apiCall(widget, "Server/server-info-slim", service);
-    if (!data) return failure(res, status);
+    const { status, data, detail } = await apiCall(widget, "Server/server-info-slim", service);
+    if (!data) return failure(res, status, detail);
     return res.status(200).send({ version: data.kavitaVersion });
   }
 
   if (endpoint === "update") {
-    const { status, data } = await apiCall(widget, "Server/check-update", service);
-    if (status !== 200 && status !== 204) return failure(res, status);
+    const { status, data, detail } = await apiCall(widget, "Server/check-update", service);
+    if (status !== 200 && status !== 204) return failure(res, status, detail);
     return res.status(200).send({
       updateAvailable: Boolean(data?.isReleaseNewer),
       updateVersion: data?.updateVersion,
     });
   }
 
-  const { status, data: statsData } = await apiCall(widget, "Stats/server/stats", service);
-  if (!statsData) return failure(res, status);
+  const { status, data: statsData, detail } = await apiCall(widget, "Stats/server/stats", service);
+  if (!statsData) return failure(res, status, detail);
 
   return res.status(200).send(Object.fromEntries(STATS_FIELDS.map((field) => [field, statsData[field]])));
 }
