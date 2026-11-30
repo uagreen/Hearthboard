@@ -94,4 +94,69 @@ describe("widgets/kavita/proxy", () => {
     expect(loginCalls).toHaveLength(1);
     expect(res.body).toEqual({ seriesCount: 1, totalFiles: 2 });
   });
+
+  const ok = (body) => [200, "application/json", Buffer.from(JSON.stringify(body))];
+
+  it("returns an error status instead of empty fields when stats cannot be loaded", async () => {
+    getServiceWidget.mockResolvedValue({ type: "kavita", url: "http://kv", username: "u", password: "p" });
+    httpProxy
+      .mockResolvedValueOnce(ok({ token: "tok" }))
+      .mockResolvedValueOnce([500, "application/json", Buffer.from("boom")]);
+
+    const res = createMockRes();
+    await kavitaProxyHandler({ query: { group: "g", service: "svc", index: "0" } }, res);
+
+    expect(res.statusCode).toBe(500);
+    expect(res.body.error.message).toBeDefined();
+  });
+
+  it("returns the extended stats", async () => {
+    getServiceWidget.mockResolvedValue({ type: "kavita", url: "http://kv", username: "u", password: "p" });
+    httpProxy
+      .mockResolvedValueOnce(ok({ token: "tok" }))
+      .mockResolvedValueOnce(ok({ seriesCount: 1, totalSize: 99, totalReadingTime: 4, ignored: true }));
+
+    const res = createMockRes();
+    await kavitaProxyHandler({ query: { group: "g", service: "svc", index: "0" } }, res);
+
+    expect(res.body).toMatchObject({ seriesCount: 1, totalSize: 99, totalReadingTime: 4 });
+    expect(res.body.ignored).toBeUndefined();
+  });
+
+  it("returns the server version", async () => {
+    getServiceWidget.mockResolvedValue({ type: "kavita", url: "http://kv", username: "u", password: "p" });
+    httpProxy.mockResolvedValueOnce(ok({ token: "tok" })).mockResolvedValueOnce(ok({ kavitaVersion: "0.8.1" }));
+
+    const res = createMockRes();
+    await kavitaProxyHandler({ query: { group: "g", service: "svc", index: "0", endpoint: "version" } }, res);
+
+    expect(res.body).toEqual({ version: "0.8.1" });
+  });
+
+  it("reports an available update, and none for an empty response", async () => {
+    getServiceWidget.mockResolvedValue({ type: "kavita", url: "http://kv", username: "u", password: "p" });
+    httpProxy
+      .mockResolvedValueOnce(ok({ token: "tok" }))
+      .mockResolvedValueOnce(ok({ isReleaseNewer: true, updateVersion: "0.9.0" }))
+      .mockResolvedValueOnce([200, "application/json", Buffer.from("")]);
+
+    const query = { group: "g", service: "svc", index: "0", endpoint: "update" };
+    const first = createMockRes();
+    await kavitaProxyHandler({ query }, first);
+    expect(first.body).toEqual({ updateAvailable: true, updateVersion: "0.9.0" });
+
+    const second = createMockRes();
+    await kavitaProxyHandler({ query }, second);
+    expect(second.body).toEqual({ updateAvailable: false, updateVersion: undefined });
+  });
+
+  it("fails when login does not return a token", async () => {
+    getServiceWidget.mockResolvedValue({ type: "kavita", url: "http://kv", username: "u", password: "bad" });
+    httpProxy.mockResolvedValue([401, "text/plain", Buffer.from("Invalid")]);
+
+    const res = createMockRes();
+    await kavitaProxyHandler({ query: { group: "g", service: "svc", index: "0" } }, res);
+
+    expect(res.statusCode).toBe(401);
+  });
 });

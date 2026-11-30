@@ -5,7 +5,13 @@ const widget = {
   proxyHandler: kavitaProxyHandler,
   mappings: {
     info: {
-      endpoint: "/",
+      endpoint: "info",
+    },
+    version: {
+      endpoint: "version",
+    },
+    update: {
+      endpoint: "update",
     },
   },
 };

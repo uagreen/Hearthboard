@@ -41,7 +41,7 @@ async function login(widget, service) {
     logger.error("Unable to login to Kavita API: %s", e);
   }
 
-  return { token: false };
+  return { accessToken: undefined };
 }
 
 async function apiCall(widget, endpoint, service) {
@@ -62,6 +62,9 @@ async function apiCall(widget, endpoint, service) {
   if (status === 401 || status === 403) {
     logger.debug("Kavita API rejected the request, attempting to obtain new session token");
     const { accessToken } = await login(widget, service);
+    if (!accessToken) {
+      return { status, contentType, data: null, responseHeaders };
+    }
     headers.Authorization = `Bearer ${accessToken}`;
 
     // retry the request, now with the new session token
@@ -71,16 +74,45 @@ async function apiCall(widget, endpoint, service) {
     });
   }
 
-  if (status !== 200) {
+  if (status !== 200 && status !== 204) {
     logger.error("Error getting data from Kavita: %s status %d. Data: %s", url, status, data);
     return { status, contentType, data: null, responseHeaders };
   }
 
-  return { status, contentType, data: JSON.parse(data.toString()), responseHeaders };
+  // some endpoints (e.g. Server/check-update) answer with an empty body
+  const text = data ? data.toString() : "";
+  if (!text) {
+    return { status, contentType, data: null, responseHeaders };
+  }
+
+  try {
+    return { status, contentType, data: JSON.parse(text), responseHeaders };
+  } catch (e) {
+    logger.error("Unable to parse the response from Kavita: %s. %s", url, e);
+    return { status: 500, contentType, data: null, responseHeaders };
+  }
+}
+
+const STATS_FIELDS = [
+  "seriesCount",
+  "volumeCount",
+  "chapterCount",
+  "totalFiles",
+  "totalSize",
+  "totalGenres",
+  "totalTags",
+  "totalPeople",
+  "totalReadingTime",
+];
+
+function failure(res, status) {
+  return res.status(status && status !== 200 ? status : 500).json({
+    error: { message: "Error getting data from Kavita", status },
+  });
 }
 
 export default async function KavitaProxyHandler(req, res) {
-  const { group, service, index } = req.query;
+  const { group, service, index, endpoint = "info" } = req.query;
 
   if (!group || !service) {
     logger.debug("Invalid or missing service '%s' or group '%s'", service, group);
@@ -97,10 +129,23 @@ export default async function KavitaProxyHandler(req, res) {
     await login(widget, service);
   }
 
-  const { data: statsData } = await apiCall(widget, "Stats/server/stats", service);
+  if (endpoint === "version") {
+    const { status, data } = await apiCall(widget, "Server/server-info-slim", service);
+    if (!data) return failure(res, status);
+    return res.status(200).send({ version: data.kavitaVersion });
+  }
 
-  return res.status(200).send({
-    seriesCount: statsData?.seriesCount,
-    totalFiles: statsData?.totalFiles,
-  });
+  if (endpoint === "update") {
+    const { status, data } = await apiCall(widget, "Server/check-update", service);
+    if (status !== 200 && status !== 204) return failure(res, status);
+    return res.status(200).send({
+      updateAvailable: Boolean(data?.isReleaseNewer),
+      updateVersion: data?.updateVersion,
+    });
+  }
+
+  const { status, data: statsData } = await apiCall(widget, "Stats/server/stats", service);
+  if (!statsData) return failure(res, status);
+
+  return res.status(200).send(Object.fromEntries(STATS_FIELDS.map((field) => [field, statsData[field]])));
 }
