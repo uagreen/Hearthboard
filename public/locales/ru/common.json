@@ -172,6 +172,17 @@
         "leech": "Лич",
         "seed": "Сид"
     },
+    "floppy": {
+        "total": "Всего",
+        "movie": "Фильмы",
+        "tv": "Сериалы",
+        "anime": "Аниме",
+        "game": "Игры",
+        "book": "Книги",
+        "hours": "Время",
+        "hours_unit": "ч",
+        "version": "Версия"
+    },
     "freshrss": {
         "subscriptions": "Подписки",
         "unread": "Не прочитано"

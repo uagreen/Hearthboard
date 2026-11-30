@@ -72,6 +72,7 @@ nav:
           - widgets/services/fileflows.md
           - widgets/services/firefly.md
           - widgets/services/flood.md
+          - widgets/services/floppy.md
           - widgets/services/freshrss.md
           - widgets/services/frigate.md
           - widgets/services/fritzbox.md

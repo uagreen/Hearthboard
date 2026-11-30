@@ -193,6 +193,17 @@
         "leech": "Leech",
         "seed": "Seed"
     },
+    "floppy": {
+        "total": "Total",
+        "movie": "Movies",
+        "tv": "TV",
+        "anime": "Anime",
+        "game": "Games",
+        "book": "Books",
+        "hours": "Time",
+        "hours_unit": "h",
+        "version": "Version"
+    },
     "freshrss": {
         "subscriptions": "Subscriptions",
         "unread": "Unread"
