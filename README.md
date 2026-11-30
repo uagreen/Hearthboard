@@ -18,17 +18,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gethomepage/homepage/actions/workflows/docker-publish.yml"><img alt="GitHub Workflow Status (with event)" src="https://img.shields.io/github/actions/workflow/status/gethomepage/homepage/docker-publish.yml"></a>
+  <a href="https://github.com/uagreen/Hearthboard/actions/workflows/test.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/uagreen/Hearthboard/test.yml?label=tests"></a>
   &nbsp;
-  <a href="https://codecov.io/gh/gethomepage/homepage"><img src="https://codecov.io/gh/gethomepage/homepage/graph/badge.svg?token=7SKFL4D9K7"/></a>
+  <a href="https://github.com/uagreen/Hearthboard/actions/workflows/lint.yml"><img alt="Lint" src="https://img.shields.io/github/actions/workflow/status/uagreen/Hearthboard/lint.yml?label=lint"></a>
   &nbsp;
-  <a href="https://crowdin.com/project/gethomepage" target="_blank"><img src="https://badges.crowdin.net/gethomepage/localized.svg"></a>
+  <a href="https://github.com/uagreen/Hearthboard/actions/workflows/docker-publish.yml"><img alt="Docker image" src="https://img.shields.io/github/actions/workflow/status/uagreen/Hearthboard/docker-publish.yml?label=image"></a>
   &nbsp;
-  <a href="https://discord.gg/k4ruYNrudu"><img alt="Discord" src="https://img.shields.io/discord/1019316731635834932"></a>
-  &nbsp;
-  <a href="https://gethomepage.dev/" title="Docs"><img title="Docs" src="https://github.com/gethomepage/homepage/actions/workflows/docs-publish.yml/badge.svg"/></a>
-  &nbsp;
-  <a href="https://paypal.me/phelpsben" title="Donate"><img alt="GitHub Sponsors" src="https://img.shields.io/github/sponsors/benphelps"></a>
+  <a href="https://gethomepage.dev/" title="Homepage documentation"><img alt="Docs" src="https://img.shields.io/badge/docs-gethomepage.dev-blue"></a>
 </p>
 
 # Features
@@ -44,6 +40,12 @@ With features like quick search, bookmarks, weather support, a wide range of int
 - **Service Integration** - Over 100 service integrations, including popular starr and self-hosted apps.
 - **Information & Utility Widgets** - Weather, time, date, search, and more.
 - **And much more...**
+
+## What this fork adds
+
+- **Built-in configuration editor** at `/editor` (see [below](#built-in-editor-hearthboard)).
+- **Extended widgets:** Synology Disk Station and Download Station (more fields, volume, disk and download lists), Kavita (more fields, version and update) and a new Floppy widget. These are documented in [`docs/widgets/services/`](docs/widgets/services/) of this repository; the rest of the documentation is the upstream Homepage documentation.
+- Release history and known limitations: see the release notes of each version.
 
 ## Docker Integration
 
@@ -83,8 +85,8 @@ Using docker compose:
 ```yaml
 services:
   homepage:
-    image: ghcr.io/gethomepage/homepage:latest
-    container_name: homepage
+    image: ghcr.io/uagreen/hearthboard:latest
+    container_name: hearthboard
     environment:
       HOMEPAGE_ALLOWED_HOSTS: gethomepage.dev # required, may need port. See gethomepage.dev/installation/#homepage_allowed_hosts
       PUID: 1000 # optional, your user id
@@ -100,7 +102,7 @@ services:
 or docker run:
 
 ```bash
-docker run --name homepage \
+docker run --name hearthboard \
   -e HOMEPAGE_ALLOWED_HOSTS=gethomepage.dev \
   -e PUID=1000 \
   -e PGID=1000 \
@@ -108,7 +110,7 @@ docker run --name homepage \
   -v /path/to/config:/app/config \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
   --restart unless-stopped \
-  ghcr.io/gethomepage/homepage:latest
+  ghcr.io/uagreen/hearthboard:latest
 ```
 
 ## From Source
@@ -116,7 +118,7 @@ docker run --name homepage \
 First, clone the repository:
 
 ```bash
-git clone https://github.com/gethomepage/homepage.git
+git clone https://github.com/uagreen/Hearthboard.git
 ```
 
 Then install dependencies and build the production bundle:
@@ -174,7 +176,7 @@ uv run zensical serve # or build, to build the static site
 
 # Support & Suggestions
 
-If you have any questions, suggestions, or general issues, please start a discussion on the [Discussions](https://github.com/gethomepage/homepage/discussions) page.
+For problems with the editor or the widgets listed under [What this fork adds](#what-this-fork-adds), please open an [issue](https://github.com/uagreen/Hearthboard/issues) in this repository. For everything else, start a discussion on the upstream Homepage [Discussions](https://github.com/gethomepage/homepage/discussions) page.
 
 ## Troubleshooting
 
@@ -184,6 +186,6 @@ In addition to the docs, the [troubleshooting guide](https://gethomepage.dev/tro
 
 Contributions are welcome! Please see the [CONTRIBUTING.md](CONTRIBUTING.md) file for more information.
 
-Thanks to the over 200 contributors who have helped make this project what it is today!
+Thanks to the over 200 contributors of the upstream Homepage project, who have helped make this project what it is today!
 
 Especially huge thanks to [@shamoon](https://github.com/shamoon), who has been the backbone of this community from the very start.
