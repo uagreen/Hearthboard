@@ -10,16 +10,6 @@ import withWidgetFields from "utils/widget-fields";
 const DEFAULT_FIELDS = ["seriesCount", "totalFiles"];
 const DASH = "—";
 
-const NUMBER_FIELDS = [
-  "seriesCount",
-  "volumeCount",
-  "chapterCount",
-  "totalFiles",
-  "totalGenres",
-  "totalTags",
-  "totalPeople",
-];
-
 export default function Component({ service: configuredService }) {
   const { t } = useTranslation();
   const service = withWidgetFields(configuredService, DEFAULT_FIELDS, 11);
@@ -37,9 +27,13 @@ export default function Component({ service: configuredService }) {
   if (!kavitaData) {
     return (
       <Container service={service}>
-        {NUMBER_FIELDS.map((field) => (
-          <Block key={field} label={`kavita.${field}`} />
-        ))}
+        <Block label="kavita.seriesCount" />
+        <Block label="kavita.volumeCount" />
+        <Block label="kavita.chapterCount" />
+        <Block label="kavita.totalFiles" />
+        <Block label="kavita.totalGenres" />
+        <Block label="kavita.totalTags" />
+        <Block label="kavita.totalPeople" />
         <Block label="kavita.totalSize" />
         <Block label="kavita.totalReadingTime" />
         <Block label="kavita.version" />
@@ -59,9 +53,13 @@ export default function Component({ service: configuredService }) {
 
   return (
     <Container service={service}>
-      {NUMBER_FIELDS.map((field) => (
-        <Block key={field} label={`kavita.${field}`} value={number(kavitaData[field])} />
-      ))}
+      <Block label="kavita.seriesCount" value={number(kavitaData.seriesCount)} />
+      <Block label="kavita.volumeCount" value={number(kavitaData.volumeCount)} />
+      <Block label="kavita.chapterCount" value={number(kavitaData.chapterCount)} />
+      <Block label="kavita.totalFiles" value={number(kavitaData.totalFiles)} />
+      <Block label="kavita.totalGenres" value={number(kavitaData.totalGenres)} />
+      <Block label="kavita.totalTags" value={number(kavitaData.totalTags)} />
+      <Block label="kavita.totalPeople" value={number(kavitaData.totalPeople)} />
       <Block
         label="kavita.totalSize"
         value={isNumber(kavitaData.totalSize) ? t("common.bbytes", { value: kavitaData.totalSize }) : DASH}

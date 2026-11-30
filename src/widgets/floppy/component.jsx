@@ -2,7 +2,7 @@ import Block from "components/services/widget/block";
 import Container from "components/services/widget/container";
 import { useTranslation } from "next-i18next/pages";
 
-import { MEDIA_FIELDS, isNumeric } from "./floppy-utils";
+import { isNumeric } from "./floppy-utils";
 
 import useWidgetAPI from "utils/proxy/use-widget-api";
 import withWidgetFields from "utils/widget-fields";
@@ -39,9 +39,11 @@ export default function Component({ service: configuredService }) {
     return (
       <Container service={service}>
         <Block label="floppy.total" />
-        {MEDIA_FIELDS.map((type) => (
-          <Block key={type} label={`floppy.${type}`} />
-        ))}
+        <Block label="floppy.movie" />
+        <Block label="floppy.tv" />
+        <Block label="floppy.anime" />
+        <Block label="floppy.game" />
+        <Block label="floppy.book" />
         <Block label="floppy.hours" />
         <Block label="floppy.version" />
       </Container>
@@ -54,9 +56,11 @@ export default function Component({ service: configuredService }) {
   return (
     <Container service={service}>
       <Block label="floppy.total" value={number(statsData.total)} />
-      {MEDIA_FIELDS.map((type) => (
-        <Block key={type} label={`floppy.${type}`} value={number(statsData[type])} />
-      ))}
+      <Block label="floppy.movie" value={number(statsData.movie)} />
+      <Block label="floppy.tv" value={number(statsData.tv)} />
+      <Block label="floppy.anime" value={number(statsData.anime)} />
+      <Block label="floppy.game" value={number(statsData.game)} />
+      <Block label="floppy.book" value={number(statsData.book)} />
       <Block
         label="floppy.hours"
         value={
