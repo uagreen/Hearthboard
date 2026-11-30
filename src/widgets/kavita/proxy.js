@@ -105,9 +105,17 @@ const STATS_FIELDS = [
   "totalReadingTime",
 ];
 
+function failureMessage(status) {
+  const base = status ? `Error getting data from Kavita (HTTP ${status})` : "Error getting data from Kavita";
+  if (status === 401 || status === 403) {
+    return `${base}: check the login or API key, and that the account has the admin role`;
+  }
+  return base;
+}
+
 function failure(res, status) {
   return res.status(status && status !== 200 ? status : 500).json({
-    error: { message: "Error getting data from Kavita", status },
+    error: { message: failureMessage(status), status },
   });
 }
 

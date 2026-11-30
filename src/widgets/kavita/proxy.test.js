@@ -159,4 +159,20 @@ describe("widgets/kavita/proxy", () => {
 
     expect(res.statusCode).toBe(401);
   });
+
+  it("names the HTTP status and hints at the admin role when Kavita refuses access", async () => {
+    getServiceWidget.mockResolvedValue({ type: "kavita", url: "http://kv", username: "u", password: "p" });
+    httpProxy
+      .mockResolvedValueOnce(ok({ token: "tok" }))
+      .mockResolvedValueOnce([403, "application/json", Buffer.from("{}")])
+      .mockResolvedValueOnce(ok({ token: "tok2" }))
+      .mockResolvedValueOnce([403, "application/json", Buffer.from("{}")]);
+
+    const res = createMockRes();
+    await kavitaProxyHandler({ query: { group: "g", service: "svc", index: "0" } }, res);
+
+    expect(res.statusCode).toBe(403);
+    expect(res.body.error.message).toContain("HTTP 403");
+    expect(res.body.error.message).toContain("admin role");
+  });
 });
