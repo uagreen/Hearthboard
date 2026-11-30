@@ -1,7 +1,7 @@
+import { summarizeStatistics } from "./floppy-utils";
+
 import credentialedProxyHandler from "utils/proxy/handlers/credentialed";
 import widgets from "widgets/widgets";
-
-import { summarizeStatistics } from "./floppy-utils";
 
 export default async function floppyProxyHandler(req, res) {
   const { endpoint } = req.query;
