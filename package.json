@@ -1,6 +1,6 @@
 {
   "name": "homepage",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "upstreamVersion": "2.8.0",
   "private": true,
   "scripts": {
