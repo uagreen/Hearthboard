@@ -943,7 +943,19 @@
     },
     "kavita": {
         "seriesCount": "Series",
-        "totalFiles": "Files"
+        "totalFiles": "Files",
+        "volumeCount": "Volumes",
+        "chapterCount": "Chapters",
+        "totalSize": "Size",
+        "totalGenres": "Genres",
+        "totalTags": "Tags",
+        "totalPeople": "People",
+        "totalReadingTime": "Reading time",
+        "version": "Version",
+        "update": "Update",
+        "hours": "h",
+        "up_to_date": "Up to date",
+        "update_available": "Update: {{version}}"
     },
     "azuredevops": {
         "result": "Result",

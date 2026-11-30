@@ -898,7 +898,19 @@
     },
     "kavita": {
         "seriesCount": "Серии",
-        "totalFiles": "Файлов"
+        "totalFiles": "Файлов",
+        "volumeCount": "Тома",
+        "chapterCount": "Главы",
+        "totalSize": "Размер",
+        "totalGenres": "Жанры",
+        "totalTags": "Теги",
+        "totalPeople": "Люди",
+        "totalReadingTime": "Время чтения",
+        "version": "Версия",
+        "update": "Обновление",
+        "hours": "ч",
+        "up_to_date": "Актуально",
+        "update_available": "Обновление: {{version}}"
     },
     "azuredevops": {
         "result": "Результат",
